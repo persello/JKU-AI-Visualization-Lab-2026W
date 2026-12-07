@@ -1,0 +1,73 @@
+layer,name,stride,group,found,n,auc
+2,backbone s4,4,"small, < 11 px",True,2733,0.9966
+2,backbone s4,4,"small, < 11 px",False,434,0.9826
+2,backbone s4,4,"medium, 11–32 px",True,4611,0.9971
+2,backbone s4,4,"medium, 11–32 px",False,144,0.9902
+2,backbone s4,4,"large, ≥ 32 px",True,1749,0.9697
+2,backbone s4,4,"large, ≥ 32 px",False,20,0.8943
+2,backbone s4,4,"small, < 11 px",colour,2797,0.9750
+2,backbone s4,4,"medium, 11–32 px",colour,4163,0.9902
+2,backbone s4,4,"large, ≥ 32 px",colour,1505,0.9615
+4,backbone s8,8,"small, < 11 px",True,2733,0.9998
+4,backbone s8,8,"small, < 11 px",False,434,0.9975
+4,backbone s8,8,"medium, 11–32 px",True,4611,0.9999
+4,backbone s8,8,"medium, 11–32 px",False,144,0.9990
+4,backbone s8,8,"large, ≥ 32 px",True,1749,0.9970
+4,backbone s8,8,"large, ≥ 32 px",False,20,0.9790
+4,backbone s8,8,"small, < 11 px",colour,2797,0.9639
+4,backbone s8,8,"medium, 11–32 px",colour,4163,0.9918
+4,backbone s8,8,"large, ≥ 32 px",colour,1505,0.9668
+6,backbone s16,16,"small, < 11 px",True,2733,0.9999
+6,backbone s16,16,"small, < 11 px",False,434,0.9995
+6,backbone s16,16,"medium, 11–32 px",True,4611,0.9999
+6,backbone s16,16,"medium, 11–32 px",False,144,0.9992
+6,backbone s16,16,"large, ≥ 32 px",True,1749,0.9997
+6,backbone s16,16,"large, ≥ 32 px",False,20,0.9941
+6,backbone s16,16,"small, < 11 px",colour,2797,0.8806
+6,backbone s16,16,"medium, 11–32 px",colour,4163,0.9772
+6,backbone s16,16,"large, ≥ 32 px",colour,1505,0.9900
+8,backbone s32,32,"small, < 11 px",True,2733,0.9998
+8,backbone s32,32,"small, < 11 px",False,434,0.9995
+8,backbone s32,32,"medium, 11–32 px",True,4611,0.9999
+8,backbone s32,32,"medium, 11–32 px",False,144,0.9984
+8,backbone s32,32,"large, ≥ 32 px",True,1749,0.9998
+8,backbone s32,32,"large, ≥ 32 px",False,20,0.9875
+8,backbone s32,32,"small, < 11 px",colour,2797,0.7883
+8,backbone s32,32,"medium, 11–32 px",colour,4163,0.9354
+8,backbone s32,32,"large, ≥ 32 px",colour,1505,0.9953
+10,backbone s32 + attention,32,"small, < 11 px",True,2733,0.9997
+10,backbone s32 + attention,32,"small, < 11 px",False,434,0.9991
+10,backbone s32 + attention,32,"medium, 11–32 px",True,4611,0.9998
+10,backbone s32 + attention,32,"medium, 11–32 px",False,144,0.9926
+10,backbone s32 + attention,32,"large, ≥ 32 px",True,1749,0.9998
+10,backbone s32 + attention,32,"large, ≥ 32 px",False,20,0.9555
+10,backbone s32 + attention,32,"small, < 11 px",colour,2797,0.7755
+10,backbone s32 + attention,32,"medium, 11–32 px",colour,4163,0.9219
+10,backbone s32 + attention,32,"large, ≥ 32 px",colour,1505,0.9880
+16,neck P3 (s8),8,"small, < 11 px",True,2733,0.9999
+16,neck P3 (s8),8,"small, < 11 px",False,434,0.9998
+16,neck P3 (s8),8,"medium, 11–32 px",True,4611,1.0000
+16,neck P3 (s8),8,"medium, 11–32 px",False,144,0.9955
+16,neck P3 (s8),8,"large, ≥ 32 px",True,1749,0.9997
+16,neck P3 (s8),8,"large, ≥ 32 px",False,20,0.9874
+16,neck P3 (s8),8,"small, < 11 px",colour,2797,0.9575
+16,neck P3 (s8),8,"medium, 11–32 px",colour,4163,0.9897
+16,neck P3 (s8),8,"large, ≥ 32 px",colour,1505,0.9914
+19,neck P4 (s16),16,"small, < 11 px",True,2733,0.9999
+19,neck P4 (s16),16,"small, < 11 px",False,434,0.9997
+19,neck P4 (s16),16,"medium, 11–32 px",True,4611,1.0000
+19,neck P4 (s16),16,"medium, 11–32 px",False,144,0.9970
+19,neck P4 (s16),16,"large, ≥ 32 px",True,1749,0.9999
+19,neck P4 (s16),16,"large, ≥ 32 px",False,20,0.9266
+19,neck P4 (s16),16,"small, < 11 px",colour,2797,0.8956
+19,neck P4 (s16),16,"medium, 11–32 px",colour,4163,0.9803
+19,neck P4 (s16),16,"large, ≥ 32 px",colour,1505,0.9940
+22,neck P5 (s32),32,"small, < 11 px",True,2733,0.9994
+22,neck P5 (s32),32,"small, < 11 px",False,434,0.9987
+22,neck P5 (s32),32,"medium, 11–32 px",True,4611,0.9996
+22,neck P5 (s32),32,"medium, 11–32 px",False,144,0.9960
+22,neck P5 (s32),32,"large, ≥ 32 px",True,1749,0.9995
+22,neck P5 (s32),32,"large, ≥ 32 px",False,20,0.9337
+22,neck P5 (s32),32,"small, < 11 px",colour,2797,0.7630
+22,neck P5 (s32),32,"medium, 11–32 px",colour,4163,0.9116
+22,neck P5 (s32),32,"large, ≥ 32 px",colour,1505,0.9827
