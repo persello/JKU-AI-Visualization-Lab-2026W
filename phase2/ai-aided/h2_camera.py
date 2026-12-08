@@ -187,7 +187,7 @@ def plot_probe(profile: pd.DataFrame, probes: pd.DataFrame, ax_left: Axes, ax_ri
     ax_left.set_ylim(0, 1)
     ax_left.set_ylabel("Median class score under the cone")
     sa.log_height_axis(ax_left)
-    ax_left.legend(loc="lower right", fontsize=10)
+    ax_left.legend(loc="center right", fontsize=10)
 
     pos = np.arange(len(probes))
     ax_right.bar(pos, probes["accuracy"], width=0.62, color="#6250d6", edgecolor=sa.SURFACE, linewidth=2, zorder=3)  # fmt: skip
@@ -223,7 +223,14 @@ def plot_distances(
     ax_left.barh(y, shifts["distance"], height=0.66, color=[colour[c] for c in shifts["cause"]], edgecolor=sa.SURFACE, linewidth=2, zorder=3)  # fmt: skip
     for yi, d in zip(y, shifts["distance"], strict=True):
         ax_left.text(
-            float(d) + 0.03, float(yi), f"{d:.2f}", va="center", fontsize=10, color=sa.INK_2
+            float(d) + 0.03,
+            float(yi),
+            f"{d:.2f}",
+            va="center",
+            fontsize=10,
+            color=sa.INK_2,
+            bbox={"facecolor": sa.SURFACE, "edgecolor": "none", "pad": 1.5},
+            zorder=4,
         )
     ax_left.set_yticks(y, [labels[(c, k)] for c, k in zip(shifts["cause"], shifts["case"], strict=True)], fontsize=10)  # fmt: skip
     ax_left.set_xlim(0, 2.0)

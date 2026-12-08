@@ -208,6 +208,7 @@ def plot_layers(table: pd.DataFrame, axes: list[Axes]) -> None:
             t = t.set_index("layer").loc[LAYERS]
             ax.plot(range(len(LAYERS)), t["cosine"], color=LENGTH_COLOURS[length], marker="o", ms=5, label=f"{length} px")  # fmt: skip
         ax.set_xticks(range(len(LAYERS)), LAYER_LABELS, fontsize=9)
+        ax.set_xlim(-0.35, len(LAYERS) - 0.45)
         ax.set_ylim(0, 1.02)
         ax.set_title(f"{direction} blur", fontsize=12, color=sa.INK_2, loc="left")
     axes[0].set_ylabel("Cosine to the sharp feature (cones < 11 px)")

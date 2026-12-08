@@ -129,18 +129,26 @@ def probe_table(boxes: pd.DataFrame, feats: dict[str, np.ndarray]) -> pd.DataFra
     return pd.DataFrame(rows)
 
 
+# Direct labels, in the empty space next to each level's curve.
+LEVEL_LABEL_AT = {
+    "p3": (4.4, 0.9, "left"),
+    "p4": (17, 0.45, "left"),
+    "p5": (14, 0.045, "left"),
+}
+
+
 def plot_levels(profile: pd.DataFrame, ax_left: Axes, ax_right: Axes) -> None:
     for level in analysis.LEVELS:
         ax_left.plot(
             profile["height"], profile[level], color=LEVEL_COLOURS[level], marker="o", ms=5,
-            label=LEVEL_NAMES[level],
         )  # fmt: skip
+        x, y, ha = LEVEL_LABEL_AT[level]
+        ax_left.text(x, y, LEVEL_NAMES[level], color=sa.INK_2, fontsize=10.5, ha=ha, va="center")
     ax_left.axhline(sa.THRESHOLD, color=sa.MUTED, lw=1.2, ls=(0, (4, 3)))
-    ax_left.text(26, sa.THRESHOLD - 0.065, "detection threshold 0.25", color=sa.MUTED, fontsize=10)
+    ax_left.text(10, sa.THRESHOLD - 0.065, "detection threshold 0.25", color=sa.MUTED, fontsize=10)
     ax_left.set_ylim(0, 1)
     ax_left.set_ylabel("Median class score under the cone")
     sa.log_height_axis(ax_left)
-    ax_left.legend(loc="center right", bbox_to_anchor=(1.0, 0.5), fontsize=10)
 
     shares = [profile[f"share_{level}"] for level in analysis.LEVELS]
     ax_right.stackplot(
@@ -150,6 +158,14 @@ def plot_levels(profile: pd.DataFrame, ax_left: Axes, ax_right: Axes) -> None:
     ax_right.set_ylim(0, 1)
     ax_right.set_ylabel("Share of cones: strongest level")
     sa.log_height_axis(ax_right)
+
+
+# Direct labels for the survival curves, placed in empty space beside each curve.
+LABEL_AT = {
+    "detected": (0.89, 0.72, "right"),
+    "missed": (0.30, 0.42, "left"),
+    "background": (0.30, 0.05, "left"),
+}
 
 
 def plot_recovery(
@@ -170,13 +186,15 @@ def plot_recovery(
     xs = np.linspace(0, 0.9, 181)
     for name, (mask, colour, ls) in groups.items():
         kept = np.array([(score[mask] >= x).mean() for x in xs])
-        ax_left.plot(xs, kept, color=colour, lw=2.2, ls=ls, label=f"{name} ({mask.sum():,})")
+        ax_left.plot(xs, kept, color=colour, lw=2.2, ls=ls)
+        x, y, ha = LABEL_AT[name]
+        ax_left.text(x, y, f"{name} ({mask.sum():,})", color=colour if name != "detected" else sa.INK_2,
+                     fontsize=10.5, ha=ha, va="center")  # fmt: skip
     ax_left.axvline(sa.THRESHOLD, color=sa.MUTED, lw=1.2, ls=(0, (4, 3)))
     ax_left.text(sa.THRESHOLD + 0.015, 0.62, "threshold 0.25", color=sa.MUTED, fontsize=10)
     ax_left.set_xlabel("Highest class score under the box")
     ax_left.set_ylabel("Share of boxes scoring at least this")
     ax_left.set_ylim(0, 1.02)
-    ax_left.legend(loc="center right", fontsize=10)
 
     ax_right.plot(curve["recall"], curve["precision"], color=sa.OUTCOME_COLOURS[3], lw=2.2)
     for t in (0.5, 0.25, 0.1, 0.05):
