@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cone feature explorer</title>
+<style>
+:root {
+  --bg: #ffffff; --panel: #f6f5f1; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --accent: #6250d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14130f; --panel: #1e1d18; --ink: #f3f2ec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2d2c26; --axis: #4a4943; --accent: #a99cf0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14130f; --panel: #1e1d18; --ink: #f3f2ec; --ink2: #c3c2b7; --muted: #898781;
+  --grid: #2d2c26; --axis: #4a4943; --accent: #a99cf0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+header { padding: 14px 20px 6px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+h1 { font-size: 18px; margin: 0; font-weight: 600; }
+header p { margin: 0; color: var(--ink2); max-width: 70ch; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; padding: 8px 20px 20px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+#plot { height: min(78vh, 760px); min-height: 380px; background: var(--bg); }
+aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--panel); border-radius: 10px; padding: 12px; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+button.mode, label.chip { border: 1px solid var(--axis); background: var(--bg); color: var(--ink2);
+  padding: 4px 10px; border-radius: 999px; cursor: pointer; font: inherit; }
+button.mode[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+label.chip { display: inline-flex; align-items: center; gap: 6px; }
+label.chip input { accent-color: var(--accent); margin: 0; }
+label.chip .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--ink2); font-size: 12px; }
+#legend span { display: inline-flex; align-items: center; gap: 5px; }
+#legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+#hover { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; min-height: 112px; }
+#hover img, .nb img { image-rendering: auto; border-radius: 6px; background: var(--grid); display: block; }
+#hover img { width: 112px; height: 112px; }
+#meta { font-size: 13px; color: var(--ink2); }
+#meta b { color: var(--ink); font-weight: 600; }
+.bar { display: grid; grid-template-columns: 22px 1fr 34px; gap: 6px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--ink2); }
+.bar div.track { height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; }
+.bar div.fill { height: 100%; border-radius: 3px; }
+#nbrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.nb { text-align: center; font-size: 11px; color: var(--muted); }
+.nb img { width: 100%; aspect-ratio: 1; cursor: pointer; border: 2px solid transparent; }
+.nb .tag { display: block; margin-top: 2px; }
+#hist { height: 170px; }
+.range { display: grid; grid-template-columns: 52px 1fr 40px; gap: 8px; align-items: center; color: var(--ink2); font-size: 12px; margin-top: 4px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+#summary { font-size: 12px; color: var(--ink2); margin-top: 6px; }
+.hint { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cone feature explorer</h1>
+  <p>Each dot is a cone (or a false / background box) of the test split, placed by a UMAP of the
+  model's neck P3 feature. Hover for the crop and per-level scores, click for the nearest cones in
+  feature space, drag a box or lasso to inspect a region. Distances in a projection are distorted:
+  the neighbours are computed in the full feature space.</p>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <div class="row" id="modes" role="group" aria-label="Colour the dots by"></div>
+      <div id="legend" aria-live="polite"></div>
+    </div>
+    <div id="plot" role="img" aria-label="UMAP scatter of cone features"></div>
+  </section>
+  <aside>
+    <div class="card"><h2>Under the cursor</h2>
+      <div id="hover"><div class="hint">Hover over a dot.</div></div></div>
+    <div class="card"><h2>Nearest cones in feature space</h2>
+      <div id="nbrs"><div class="hint" style="grid-column:1/-1">Click a dot.</div></div></div>
+    <div class="card"><h2>Sizes in view or selection</h2>
+      <div id="hist"></div><div id="summary" class="hint">All visible dots.</div></div>
+    <div class="card"><h2>Filters</h2>
+      <div class="row" id="teamFilter" role="group" aria-label="Teams"></div>
+      <div class="row" id="catFilter" role="group" aria-label="Outcomes" style="margin-top:6px"></div>
+      <div class="range"><span>min</span><input id="hmin" type="range" min="2" max="8" step="0.05" value="2" aria-label="Minimum height"><output id="hminv"></output></div>
+      <div class="range"><span>max</span><input id="hmax" type="range" min="2" max="8" step="0.05" value="8" aria-label="Maximum height"><output id="hmaxv"></output></div>
+      <div class="hint">Cone height at the model input, px (log scale).</div>
+    </div>
+  </aside>
+</main>
+<script>/*PLOTLY*/</script>
+<script>
+const D = /*DATA*/;
+const N = D.x.length;
+const LEVEL = {p3: "#0b5cad", p4: "#5aa0e6", p5: "#b8d4f5"};
+const MODES = ["outcome", "team", "size", "class", "head score"];
+let mode = "outcome", visible = [], selected = null, clicked = null, brush = null;
+const teamOn = new Set(D.teams.map((_, i) => i)), catOn = new Set(D.cats.map((_, i) => i));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const lerp = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const seq = t => { // light to dark indigo
+  const c = lerp(hex("#e4defa"), hex("#241a6e"), Math.min(Math.max(t, 0), 1));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+};
+function colourOf(i) {
+  if (mode === "outcome") return D.catColours[D.cat[i]];
+  if (mode === "team") return D.teamColours[D.team[i]];
+  if (mode === "class") return D.classColours[D.cls[i]];
+  if (mode === "size") return seq((Math.log2(D.h[i]) - 2) / 5.5);
+  return seq(D.head[i]);
+}
+function legend() {
+  let items = [];
+  if (mode === "outcome") items = D.cats.map((c, i) => [D.catColours[i], c]);
+  else if (mode === "team") items = D.teams.map((c, i) => [D.teamColours[i], c]);
+  else if (mode === "class") items = D.classes.map((c, i) => [D.classColours[i], c]);
+  else items = [[seq(0.05), mode === "size" ? "small" : "0"], [seq(0.5), ""], [seq(1), mode === "size" ? "large (up to 150 px)" : "1"]];
+  $("legend").innerHTML = items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
+}
+function computeVisible() {
+  const lo = Math.pow(2, +$("hmin").value), hi = Math.pow(2, +$("hmax").value);
+  $("hminv").textContent = lo.toFixed(0); $("hmaxv").textContent = hi.toFixed(0);
+  visible = [];
+  for (let i = 0; i < N; i++)
+    if (teamOn.has(D.team[i]) && catOn.has(D.cat[i]) && D.h[i] >= lo && D.h[i] <= hi) visible.push(i);
+}
+function layout() {
+  const ink = css("--ink2"), grid = css("--grid");
+  return {
+    margin: {l: 8, r: 8, t: 8, b: 8}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    xaxis: {visible: false}, yaxis: {visible: false, scaleanchor: "x"},
+    dragmode: "select", hovermode: "closest", showlegend: false, font: {color: ink},
+    selectdirection: "any", uirevision: "keep",
+  };
+}
+function traces() {
+  const v = visible;
+  const base = {
+    type: "scattergl", mode: "markers", x: v.map(i => D.x[i]), y: v.map(i => D.y[i]),
+    marker: {size: v.map(i => D.cat[i] === 3 ? 7 : 5), color: v.map(colourOf),
+      opacity: 0.8, line: {width: 0}},
+    hoverinfo: "none", name: "cones",
+  };
+  const nbIdx = clicked === null ? [] : D.nb[clicked];
+  const ring = {
+    type: "scattergl", mode: "markers", x: nbIdx.map(i => D.x[i]), y: nbIdx.map(i => D.y[i]),
+    marker: {size: 12, color: "rgba(0,0,0,0)", line: {width: 2, color: css("--ink")}},
+    hoverinfo: "skip", name: "neighbours",
+  };
+  const pick = clicked === null ? [] : [clicked];
+  const sel = {
+    type: "scattergl", mode: "markers", x: pick.map(i => D.x[i]), y: pick.map(i => D.y[i]),
+    marker: {size: 15, symbol: "circle-open", color: css("--accent"), line: {width: 3, color: css("--accent")}},
+    hoverinfo: "skip", name: "selected",
+  };
+  return [base, ring, sel];
+}
+function draw() {
+  computeVisible(); legend();
+  Plotly.react("plot", traces(), layout(), {displaylogo: false, responsive: true,
+    modeBarButtonsToRemove: ["autoScale2d", "toImage"]});
+  hist();
+}
+function bars(rows) {
+  return ["p3", "p4", "p5"].map(l => `<div class="bar"><span>${l.toUpperCase()}</span>
+    <div class="track"><div class="fill" style="width:${Math.round(rows[l] * 100)}%;background:${LEVEL[l]}"></div></div>
+    <span>${rows[l].toFixed(2)}</span></div>`).join("");
+}
+function describe(i) {
+  return `<div id="meta"><b>${D.cats[D.cat[i]]}</b> · ${D.classes[D.cls[i]]}<br>
+    team ${D.teams[D.team[i]]} · ${D.h[i].toFixed(1)} px tall<br>
+    highest class score <b>${D.head[i].toFixed(2)}</b> (threshold 0.25)
+    ${bars({p3: D.p3[i], p4: D.p4[i], p5: D.p5[i]})}</div>`;
+}
+function showHover(i) {
+  $("hover").innerHTML = `<img alt="crop of the box" src="data:image/jpeg;base64,${D.thumb[i]}">${describe(i)}`;
+}
+function showNeighbours(i) {
+  $("nbrs").innerHTML = D.nb[i].map(j => `<div class="nb" data-i="${j}">
+    <img alt="neighbour crop" src="data:image/jpeg;base64,${D.thumb[j]}" style="border-color:${D.catColours[D.cat[j]]}">
+    <span class="tag">${D.cats[D.cat[j]]}</span></div>`).join("");
+  document.querySelectorAll(".nb").forEach(el => {
+    el.addEventListener("mouseenter", () => showHover(+el.dataset.i));
+  });
+}
+function hist() {
+  const idx = brush && brush.length ? brush : visible;
+  const edges = [0, 8, 11.3, 16, 22.6, 32, 45, 64, 91, 128, 1e9];
+  const labels = ["<8", "8–11", "11–16", "16–23", "23–32", "32–45", "45–64", "64–91", "91–128", "≥128"];
+  const counts = D.cats.map(() => labels.map(() => 0));
+  idx.forEach(i => { let b = edges.findIndex((e, k) => D.h[i] >= e && D.h[i] < edges[k + 1]); counts[D.cat[i]][b]++; });
+  const data = D.cats.map((c, k) => ({type: "bar", x: labels, y: counts[k], name: c,
+    marker: {color: D.catColours[k], line: {width: 1, color: css("--panel")}}, hovertemplate: `${c}: %{y}<extra>%{x} px</extra>`}));
+  Plotly.react("hist", data, {
+    barmode: "stack", margin: {l: 34, r: 4, t: 4, b: 34}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    showlegend: false, font: {color: css("--ink2"), size: 10},
+    xaxis: {tickangle: -40, gridcolor: css("--grid")}, yaxis: {gridcolor: css("--grid")},
+  }, {displayModeBar: false, responsive: true});
+  const tot = idx.length, miss = idx.filter(i => D.cat[i] === 3).length;
+  const det = idx.filter(i => D.cat[i] === 0).length;
+  $("summary").textContent = `${tot.toLocaleString()} dots${brush && brush.length ? " selected" : " in view"}: ${det} detected, ${miss} missed cones.`;
+}
+function wire() {
+  const plot = $("plot");
+  plot.on("plotly_hover", e => { const p = e.points[0]; if (p.curveNumber === 0) showHover(visible[p.pointNumber]); });
+  plot.on("plotly_click", e => {
+    const p = e.points[0]; if (p.curveNumber !== 0) return;
+    clicked = visible[p.pointNumber]; showHover(clicked); showNeighbours(clicked);
+    Plotly.react("plot", traces(), layout());
+  });
+  plot.on("plotly_selected", e => { brush = e && e.points ? e.points.filter(p => p.curveNumber === 0).map(p => visible[p.pointNumber]) : null; hist(); });
+  plot.on("plotly_deselect", () => { brush = null; hist(); });
+}
+function init() {
+  $("modes").innerHTML = MODES.map(m => `<button class="mode" aria-pressed="${m === mode}" data-m="${m}">${m}</button>`).join("");
+  $("modes").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    mode = b.dataset.m;
+    document.querySelectorAll("button.mode").forEach(x => x.setAttribute("aria-pressed", x === b));
+    draw();
+  });
+  const chip = (cont, set, names, colours) => {
+    $(cont).innerHTML = names.map((n, i) => `<label class="chip"><input type="checkbox" checked data-i="${i}"><span class="sw" style="background:${colours[i]}"></span>${n}</label>`).join("");
+    $(cont).addEventListener("change", e => { const i = +e.target.dataset.i; e.target.checked ? set.add(i) : set.delete(i); brush = null; draw(); });
+  };
+  chip("teamFilter", teamOn, D.teams, D.teamColours);
+  chip("catFilter", catOn, D.cats, D.catColours);
+  ["hmin", "hmax"].forEach(id => $(id).addEventListener("input", () => { brush = null; draw(); }));
+  draw(); wire();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+}
+init();
+</script>
+</body>
+</html>

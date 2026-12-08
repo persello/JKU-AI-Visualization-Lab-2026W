@@ -1,0 +1,10 @@
+query,kind,share,n
+sharp false boxes,detected cone,0.4881291547958214,351
+sharp false boxes,background,0.004178537511870845,351
+sharp false boxes,false box,0.5076923076923077,351
+horizontal 16 px false boxes,detected cone,0.7797101449275362,23
+horizontal 16 px false boxes,background,0.02898550724637681,23
+horizontal 16 px false boxes,false box,0.19130434782608702,23
+vertical 16 px false boxes,detected cone,0.43636363636363634,22
+vertical 16 px false boxes,background,0.11212121212121212,22
+vertical 16 px false boxes,false box,0.45151515151515154,22

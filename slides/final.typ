@@ -132,17 +132,21 @@
 
 #pause
 
-- Techniques: #todo[technique 1] and #todo[technique 2]
+- Techniques: the head's score at each FPN level and linear probes (size); nearest neighbours and distances (camera); CKA (blur); Grad-CAM with a sanity check.
 #pause
-- What they show together: #todo[...]
+- Together: a small cone is read at one pyramid level (P3 for under 11 px), and the cones Phase I called #alert[missed] are #alert[weakly scored, not invisible]. The team is readable from the features, but a smaller shift than size; blur changes every layer.
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. Each question uses two techniques that check each other: the head's own score and the probes agree that missed cones are not blank; the distances and the neighbours agree that the camera is a smaller shift than size.]
 
-== #todo[Visualization title]
+== Missed small cones score low, not zero
 
-#slot[Key visualization of the AI-aided pair]
+#block(
+  height: 1fr,
+  width: 100%,
+  image("../phase2/ai-aided/figures/h1_recovery.svg", width: 100%, height: 100%, fit: "contain"),
+)
 
-#speaker-note[About 0:50.]
+#speaker-note[About 0:50. Left: the head's score for detected cones, missed cones and background boxes; the missed cones sit far above background, median 0.17 against 0.67 for detected cones. Right: for cones under 11 px, lowering the threshold from 0.25 to 0.10 gains 4 points of recall (0.85 to 0.89) and costs 11 points of precision (0.63 to 0.52): the evidence is weak and mixed with false boxes. Then open explorer.html live for 20 seconds: hover for the crop and the scores per level, click for the eight nearest neighbours; missed cones sit between the detected cones and the false boxes.]
 
 = AI4Vis reflection
 

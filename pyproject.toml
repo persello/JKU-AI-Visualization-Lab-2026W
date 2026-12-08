@@ -12,17 +12,30 @@ dependencies = [
     "pandas>=3.1.1",
     "plotly>=7.1.0",
     "pyyaml>=6.0.3",
+    "scikit-learn>=1.9.1",
     "statsmodels>=0.15.0",
     "torch>=2.15.0",
+    "torchvision>=0.29.2",
     "ultralytics>=8.4.208",
+    "umap-learn>=0.6.0",
     "yt-dlp>=2026.10.26",
 ]
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
     "ruff>=0.17.4",
     "ty>=0.0.99",
 ]
 
 [tool.ruff]
 line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["phase2/ai-aided"]
+testpaths = ["phase2/ai-aided"]
+
+[tool.ty.environment]
+# Lets ty resolve `import features` in the Phase II code, as pytest's pythonpath does, and the
+# Phase I helpers that the Phase II table imports.
+extra-paths = ["phase2/ai-aided", "phase1/human-only"]
