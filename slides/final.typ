@@ -38,7 +38,7 @@
 #pause
 - The cones that matter most for planning are the far ones, and those are only a few pixels tall.
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. In Formula Student Driverless, the car maps the track from the cones on both sides. We wanted to know how YOLO26s behaves as cones get farther away or blur when the car moves—because the distant cones that matter most for path planning are only a few pixels tall.]
 
 == Model and data
 
@@ -48,7 +48,7 @@
 #pause
 - Data: 962 unseen test images (19,089 cones from 4 teams), synthetic motion blur, and onboard race videos.
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. We used YOLO26s, pretrained on COCO and fine-tuned on FSOCO across five cone classes. The dataset is split by racing team so the model has never seen our test teams before—962 images with over 19,000 cones, plus synthetic motion blur and onboard race videos.]
 
 = Phase I: how does the model behave?
 
@@ -60,7 +60,7 @@
 #pause
 - First visualization: detection recall and confidence against cone bounding-box height.
 
-#speaker-note[About 0:20.]
+#speaker-note[About 0:20. In Phase I, we treated the model as a black box. Both pairs looked at how detection drops with cone height—our proxy for distance—and vehicle motion, starting from recall and confidence curves.]
 
 == Human-only pair
 
@@ -72,7 +72,7 @@
 #pause
 - Finding: recall drops from 0.99 (> 23 px) to 0.77 (< 6 px), and sideways blur destroys a cone once blur exceeds its own width.
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. The human-only pair matched every predicted box down to confidence 0.001 against the ground-truth labels.]
 
 == Recall falls below 16 px, fastest for orange
 
@@ -82,7 +82,7 @@
   image("../phase1/human-only/figures/recall_by_size.svg", width: 100%, height: 100%, fit: "contain"),
 )
 
-#speaker-note[About 0:50.]
+#speaker-note[About 0:50. Recall stays near 0.99 for larger cones, then drops sharply below 16 pixels—falling to 0.77 under 6 pixels, with large orange cones dropping earliest. Sideways motion blur also wipes out a cone once the blur matches the cone's width.]
 
 == AI-aided pair
 
@@ -94,7 +94,7 @@
 #pause
 - Finding: median confidence drops by ~0.21 in live video (0.73 vs. 0.52) and rolls off near distorted frame edges (> 900 px).
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. With Copilot, our pair compared the 962 static test images against nearly 3,000 frames from an onboard race video, tracking cone height and distance from the frame center.]
 
 == Median confidence drops from 0.73 (static) to 0.52 (video)
 
@@ -103,7 +103,7 @@
   width: 100%,
   image("../phase1/ai-aided/figures/static_vs_video_comparison.png", width: 100%, height: 100%, fit: "contain"),
 )
-#speaker-note[About 0:50.]
+#speaker-note[About 0:50. Moving from static images to live video drops median confidence by 0.21—from 0.73 down to 0.52—and confidence also rolls off near distorted outer frame edges past 900 pixels.]
 
 = Phase II: what did the model learn?
 
@@ -113,7 +113,7 @@
 #pause
 - The pairs swap: #names(pair-b) without GenAI, #names(pair-a) with it.
 
-#speaker-note[About 0:20.]
+#speaker-note[About 0:20. In Phase II, we opened up the model to explain why small and blurred cones fail and why video confidence drops. Here, the pairs swapped roles—our pair worked without GenAI, and the other pair used GenAI.]
 
 == Human-only pair
 
@@ -125,7 +125,7 @@
 #pause
 - What they show together: blur is relative to cone height (crossing into background features at ½–1× height); missed small cones are still seen as cones in P3, only weaker and more reliant on surrounding context.
 
-#speaker-note[About 0:30. Each pair uses at least two techniques and compares or combines them.]
+#speaker-note[About 0:30. Without GenAI, we probed eight internal layers using linear classifiers, nearest neighbors, saliency, and occlusion. We found that missed small cones are still recognized as cones in the high-resolution P3 layer—just with weaker evidence—and occlusion shows they lean more on surrounding context than found cones do.]
 
 == Motion blur pushes P3 features into background space
 
@@ -135,7 +135,7 @@
   image("../phase2/human-only/figures/blur_features.png", width: 100%, height: 100%, fit: "contain"),
 )
 
-#speaker-note[About 0:50.]
+#speaker-note[About 0:50. Under motion blur, P3 features drift away from the sharp cone on the left, and on the right, our cone probe crosses below zero into background space once blur reaches half to one times the cone's height.]
 
 == AI-aided pair
 
@@ -196,7 +196,7 @@
 #pause
 - Visualization choices: interactive Plotly dashboards & UMAP explorer (AI-aided) vs. label-grounded static distributions, linear probes, and occlusion metrics (Human-only).
 
-#speaker-note[About 0:30. Both phases.]
+#speaker-note[About 0:30. Each pair uncovered unique angles: the AI-aided pair built broad interactive views like the video comparison and UMAP explorer, while the human-only work went deeper into label-matched baselines, relative blur scaling, and causal occlusion.]
 
 == How we worked
 
@@ -206,7 +206,7 @@
 #pause
 - Confidence in the conclusions, and the evidence for it: highest when both pairs' independent methods converged (e.g., missed small cones are weakly scored in P3, not invisible).
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. GenAI made prototyping and interactive charts much faster, while human-only work took longer up front but gave higher confidence through label verification. Our strongest conclusions were the ones both pairs confirmed independently.]
 
 == Where GenAI failed
 
@@ -214,7 +214,7 @@
 #pause
 - Unbounded trendlines & codec assumptions (Phase I): AI added linear OLS trendlines that predicted confidence > 1.0 and defaulted to incompatible video/CSV schemas without human inspection.
 
-#speaker-note[About 0:30. From the AI interaction records of both phases.]
+#speaker-note[About 0:30. From the AI interaction records of both phases. Checking AI code caught silent mistakes—in Phase I, Copilot hardcoded the video center at 640 by 640 instead of 1920 by 1080, distorting edge distances, and added linear trendlines that went above confidence 1.0.]
 
 == What worked
 
@@ -222,7 +222,7 @@
 #pause
 - Using human-only mathematical sanity checks (such as physical pixel bounds and label-matched baselines) to validate every AI-generated visual.
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. Anchoring prompts to exact data schemas and running human sanity checks—like physical pixel limits and label-matched baselines—kept the visualizations reliable.]
 
 = Conclusion
 
@@ -232,4 +232,4 @@
 #pause
 - About GenAI in the visualization pipeline: AI excels at rapid prototyping and interactive exploration, but rigorous visual analytics requires human domain checks to catch silent bugs and establish causal evidence.
 
-#speaker-note[About 1:00.]
+#speaker-note[About 1:00. To wrap up: YOLO26s relies on high-resolution P3 skip connections to see small cones. Missed small cones aren't mistaken for background—they just carry weaker evidence and rely more on context—while motion blur smears them into background space once blur reaches half their height. For Vis4AI, GenAI speeds up exploration, but human checks remain essential for accuracy and causal proof.]
