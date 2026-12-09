@@ -10,7 +10,7 @@
 #let institution = [Visual Data Science Lab]
 #let title = [How a cone detector sees distance and motion]
 
-#let pair-a = ([Riccardo Persello], [Mark Berezc])
+#let pair-a = ([Riccardo Persello], [Mark Berecz])
 #let pair-b = ([Eram Shaikh], [Arteljana Saliasi])
 
 #let names(pair) = pair.join[ and ]

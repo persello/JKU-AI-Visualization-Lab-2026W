@@ -135,6 +135,21 @@ uv run phase1/human-only/video_stability.py
 
 The figures (PNG and SVG) go to `phase1/human-only/figures/` and the tables to `phase1/human-only/results/`.
 
+## Phase II analysis: what did the model learn?
+
+The AI-aided pair (Riccardo Persello, Mark Berecz) looked inside the model with head score read-outs per FPN level, linear probes, nearest neighbours, a UMAP view, CKA and Grad-CAM. The questions, results and limits are in [`phase2/ai-aided/FINDINGS.md`](phase2/ai-aided/FINDINGS.md); the code, run order and tests are in [`phase2/ai-aided/README.md`](phase2/ai-aided/README.md). It needs the weights, `data/fsoco5` and Phase I's `runs/phase1/test/predictions.csv`. Build the per-cone feature table first, then run each analysis:
+
+```bash
+uv run phase2/ai-aided/cone_table.py
+uv run phase2/ai-aided/h1_size.py
+uv run phase2/ai-aided/h2_camera.py
+uv run phase2/ai-aided/h3_blur.py
+uv run phase2/ai-aided/gradcam.py
+uv run phase2/ai-aided/explorer.py
+```
+
+Figures go to `phase2/ai-aided/figures/`, tables to `phase2/ai-aided/results/`. [`phase2/ai-aided/explorer.html`](phase2/ai-aided/explorer.html) is the interactive view: open the file in a browser. The other pair's Phase II work is in `phase2/human-only/`.
+
 ## Slides
 
 Build the slides with [Typst](https://typst.app) from the repository root. `mode=presentation` shows each reveal step on its own page, with the speaker notes on a second screen:
@@ -154,11 +169,11 @@ Figures from `phase1/` can be placed with `#image("../phase1/human-only/figures/
 | Path | Contents |
 |---|---|
 | `scripts/` | Data preparation and training, shared by both pairs |
-| `phase1/ai-aided/`, `phase1/human-only/` | Phase I work of each pair |
-| `phase2/ai-aided/`, `phase2/human-only/` | Phase II work of each pair (the pairs swap roles) |
+| `phase1/human-only/`, `phase1/ai-aided/` | Phase I code, figures and findings of each pair (see [Phase I analysis](#phase-i-analysis-cone-size-and-motion)) |
+| `phase2/ai-aided/`, `phase2/human-only/` | Phase II code, figures and findings of each pair; the pairs swap roles (see [Phase II analysis](#phase-ii-analysis-what-did-the-model-learn)) |
 | `slides/` | Typst slides for the midpoint video and the final presentation; names go in `slides/team.typ` |
-| `ai-interactions/` | Record of the AI-aided pair's use of generative AI |
-| `ai_reflection_midpoint.md` | Reflection on GenAI use in Phase I |
+| `ai-interactions/` | Record of the AI-aided pair's use of generative AI, per phase |
+| `ai_reflection_midpoint.md` | Reflection on GenAI use, Phase I and Phase II |
 | `team-info.json`, `workload.json` | Team details for the course |
 
 Data, runs and weights are not in git.

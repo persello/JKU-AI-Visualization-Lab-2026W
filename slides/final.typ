@@ -132,17 +132,50 @@
 
 #pause
 
-- Techniques: #todo[technique 1] and #todo[technique 2]
+- Techniques: the head's score at each FPN level and linear probes (size); nearest neighbours and distances (camera); CKA (blur); Grad-CAM with a sanity check.
 #pause
-- What they show together: #todo[...]
+- Together: a small cone is read at one pyramid level (P3 for under 11 px), and the cones Phase I called #alert[missed] are #alert[weakly scored, not invisible]. The team is readable from the features, but a smaller shift than size; blur changes every layer.
 
-#speaker-note[About 0:30.]
+#speaker-note[About 0:30. Each question uses two techniques that check each other: the head's own score and the probes agree that missed cones are not blank; the distances and the neighbours agree that the camera is a smaller shift than size.]
 
-== #todo[Visualization title]
+== Missed small cones score low, not zero
 
-#slot[Key visualization of the AI-aided pair]
+#block(
+  height: 1fr,
+  width: 100%,
+  image("../phase2/ai-aided/figures/h1_recovery.svg", width: 100%, height: 100%, fit: "contain"),
+)
 
-#speaker-note[About 0:50.]
+#speaker-note[About 0:50. Left: the head's score for detected cones, missed cones and background boxes; the missed cones sit far above background, median 0.17 against 0.67 for detected cones. Right: for cones under 11 px, lowering the threshold from 0.25 to 0.10 gains 4 points of recall (0.85 to 0.89) and costs 11 points of precision (0.63 to 0.52): the evidence is weak and mixed with false boxes.]
+
+== Explorer: missed cones sit between detected cones and false boxes
+
+#block(
+  height: 1fr,
+  width: 100%,
+  image("../phase2/ai-aided/figures/explorer.png", width: 100%, height: 100%, fit: "contain"),
+)
+
+#speaker-note[About 0:20, or show it live: open phase2/ai-aided/explorer.html. Each dot is a cone, a false box or a background box, placed by a UMAP of the neck P3 features. Hover for the crop and the score per level, click for the eight nearest neighbours in the full feature space. Background is its own island; the red missed cones gather at the edge of the detected mass.]
+
+== More views of the same model
+
+#let fig(path, caption) = block(width: 100%, height: 100%)[
+  #align(center, text(size: 0.55em, fill: jku-grey)[#caption])
+  #v(-0.2em)
+  #image(path, width: 100%, height: 88%, fit: "contain")
+]
+#grid(
+  columns: (1fr, 1fr),
+  rows: (1fr, 1fr),
+  gutter: 0.5em,
+  fig("../phase2/ai-aided/figures/h2_distances.svg", [Camera is a smaller shift than size]),
+  fig("../phase2/ai-aided/figures/h3_layers.svg", [Blur changes every layer]),
+  fig("../phase2/ai-aided/figures/h2_probe.svg", [The team can be read from the features]),
+  fig("../phase2/ai-aided/figures/gradcam_examples.svg", [Grad-CAM: detected and missed cones]),
+)
+
+#speaker-note[No talking time planned: shown for the viewer. Camera: centroid distances and nearest neighbours. Blur: similarity to the sharp image per layer. Team probe: 67 to 76 percent against 25 percent chance. Grad-CAM: evidence for missed small cones is displaced from the cone.]
 
 = AI4Vis reflection
 
