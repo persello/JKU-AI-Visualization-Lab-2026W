@@ -5,7 +5,8 @@
 //
 // Time budget (speaker notes repeat it per slide):
 //   problem and model 1:00 · Phase I 3:00 · Phase II 3:00 · AI4Vis reflection 2:00 ·
-//   conclusion 1:00 = 10:00
+//   conclusion 0:50 · title and section slides about 0:10 = 10:00
+// Each pair gets 1:20 per phase. The backup slide after the conclusion is not presented.
 //
 // From the repository root:
 //   typst compile --root . --input mode=handout      slides/final.typ slides/final.pdf
@@ -92,18 +93,18 @@
 
 - Method: compared 962 static test images against 2,830 dynamic video frames (`fs_east.mp4`, 154k+ detections), tracking box height and radial distance from frame center.
 #pause
-- Finding: median confidence drops by ~0.21 in live video (0.73 vs. 0.52) and rolls off near distorted frame edges (> 900 px).
+- Finding: median confidence drops by 0.20 in live video (0.73 vs. 0.53) and rolls off near distorted frame edges (> 900 px).
 
 #speaker-note[About 0:30. With Copilot, our pair compared the 962 static test images against nearly 3,000 frames from an onboard race video, tracking cone height and distance from the frame center.]
 
-== Median confidence drops from 0.73 (static) to 0.52 (video)
+== Median confidence drops from 0.73 (static) to 0.53 (video)
 
 #block(
   height: 1fr,
   width: 100%,
-  image("../phase1/ai-aided/figures/static_vs_video_comparison.png", width: 100%, height: 100%, fit: "contain"),
+  image("figures/static_vs_video.svg", width: 100%, height: 100%, fit: "contain"),
 )
-#speaker-note[About 0:50. Moving from static images to live video drops median confidence by 0.21—from 0.73 down to 0.52—and confidence also rolls off near distorted outer frame edges past 900 pixels.]
+#speaker-note[About 0:50. Moving from static images to live video drops median confidence by 0.20—from 0.73 down to 0.53—and confidence also rolls off near distorted outer frame edges past 900 pixels.]
 
 = Phase II: what did the model learn?
 
@@ -147,7 +148,7 @@
 #pause
 - Together: a small cone is read at one pyramid level (P3 for under 11 px), and the cones Phase I called #alert[missed] are #alert[weakly scored, not invisible]. The team is readable from the features, but a smaller shift than size; blur changes every layer.
 
-#speaker-note[About 0:30. Each question uses two techniques that check each other: the head's own score and the probes agree that missed cones are not blank; the distances and the neighbours agree that the camera is a smaller shift than size.]
+#speaker-note[About 0:20. Each question uses two techniques that check each other: the head's own score and the probes agree that missed cones are not blank; the distances and the neighbours agree that the camera is a smaller shift than size.]
 
 == Missed small cones score low, not zero
 
@@ -157,7 +158,7 @@
   image("../phase2/ai-aided/figures/h1_recovery.svg", width: 100%, height: 100%, fit: "contain"),
 )
 
-#speaker-note[About 0:50. Left: the head's score for detected cones, missed cones and background boxes; the missed cones sit far above background, median 0.17 against 0.67 for detected cones. Right: for cones under 11 px, lowering the threshold from 0.25 to 0.10 gains 4 points of recall (0.85 to 0.89) and costs 11 points of precision (0.63 to 0.52): the evidence is weak and mixed with false boxes.]
+#speaker-note[About 0:40. Left: the head's score for detected cones, missed cones and background boxes; the missed cones sit far above background, median 0.17 against 0.67 for detected cones. Right: for cones under 11 px, lowering the threshold from 0.25 to 0.10 gains 4 points of recall (0.85 to 0.89) and costs 11 points of precision (0.63 to 0.52): the evidence is weak and mixed with false boxes.]
 
 == Explorer: missed cones sit between detected cones and false boxes
 
@@ -168,25 +169,6 @@
 )
 
 #speaker-note[About 0:20, or show it live: open phase2/ai-aided/explorer.html. Each dot is a cone, a false box or a background box, placed by a UMAP of the neck P3 features. Hover for the crop and the score per level, click for the eight nearest neighbours in the full feature space. Background is its own island; the red missed cones gather at the edge of the detected mass.]
-
-== More views of the same model
-
-#let fig(path, caption) = block(width: 100%, height: 100%)[
-  #align(center, text(size: 0.55em, fill: jku-grey)[#caption])
-  #v(-0.2em)
-  #image(path, width: 100%, height: 88%, fit: "contain")
-]
-#grid(
-  columns: (1fr, 1fr),
-  rows: (1fr, 1fr),
-  gutter: 0.5em,
-  fig("../phase2/ai-aided/figures/h2_distances.svg", [Camera is a smaller shift than size]),
-  fig("../phase2/ai-aided/figures/h3_layers.svg", [Blur changes every layer]),
-  fig("../phase2/ai-aided/figures/h2_probe.svg", [The team can be read from the features]),
-  fig("../phase2/ai-aided/figures/gradcam_examples.svg", [Grad-CAM: detected and missed cones]),
-)
-
-#speaker-note[No talking time planned: shown for the viewer. Camera: centroid distances and nearest neighbours. Blur: similarity to the sharp image per layer. Team probe: 67 to 76 percent against 25 percent chance. Grad-CAM: evidence for missed small cones is displaced from the cone.]
 
 = AI4Vis reflection
 
@@ -232,4 +214,23 @@
 #pause
 - About GenAI in the visualization pipeline: AI excels at rapid prototyping and interactive exploration, but rigorous visual analytics requires human domain checks to catch silent bugs and establish causal evidence.
 
-#speaker-note[About 1:00. To wrap up: YOLO26s relies on high-resolution P3 skip connections to see small cones. Missed small cones aren't mistaken for background—they just carry weaker evidence and rely more on context—while motion blur smears them into background space once blur reaches half their height. For Vis4AI, GenAI speeds up exploration, but human checks remain essential for accuracy and causal proof.]
+#speaker-note[About 0:50. To wrap up: YOLO26s relies on high-resolution P3 skip connections to see small cones. Missed small cones aren't mistaken for background—they just carry weaker evidence and rely more on context—while motion blur smears them into background space once blur reaches half their height. For Vis4AI, GenAI speeds up exploration, but human checks remain essential for accuracy and causal proof.]
+
+== Backup: more views of the same model
+
+#let fig(path, caption) = block(width: 100%, height: 100%)[
+  #align(center, text(size: 0.55em, fill: jku-grey)[#caption])
+  #v(-0.2em)
+  #image(path, width: 100%, height: 88%, fit: "contain")
+]
+#grid(
+  columns: (1fr, 1fr),
+  rows: (1fr, 1fr),
+  gutter: 0.5em,
+  fig("../phase2/ai-aided/figures/h2_distances.svg", [Camera is a smaller shift than size]),
+  fig("../phase2/ai-aided/figures/h3_layers.svg", [Blur changes every layer]),
+  fig("../phase2/ai-aided/figures/h2_probe.svg", [The team can be read from the features]),
+  fig("../phase2/ai-aided/figures/gradcam_examples.svg", [Grad-CAM: detected and missed cones]),
+)
+
+#speaker-note[Backup, not presented in the recording. Camera: centroid distances and nearest neighbours. Blur: similarity to the sharp image per layer. Team probe: 67 to 76 percent against 25 percent chance. Grad-CAM: evidence for missed small cones is displaced from the cone.]
